@@ -1,0 +1,187 @@
+{
+  "city": "Viseu",
+  "features": [
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -7.2637,
+              40.6411
+            ],
+            [
+              -7.2625,
+              40.6411
+            ],
+            [
+              -7.2625,
+              40.6425
+            ],
+            [
+              -7.2637,
+              40.6425
+            ],
+            [
+              -7.2637,
+              40.6411
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": 1,
+      "properties": {
+        "building": "yes",
+        "name": "Câmara Municipal de Viseu",
+        "type": "civic"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -7.2687,
+              40.6402
+            ],
+            [
+              -7.2673,
+              40.6402
+            ],
+            [
+              -7.2673,
+              40.6418
+            ],
+            [
+              -7.2687,
+              40.6418
+            ],
+            [
+              -7.2687,
+              40.6402
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": 2,
+      "properties": {
+        "building": "yes",
+        "name": "Igreja de Santa Cristina",
+        "type": "religious"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -7.2745,
+              40.6445
+            ],
+            [
+              -7.2729,
+              40.6445
+            ],
+            [
+              -7.2729,
+              40.6465
+            ],
+            [
+              -7.2745,
+              40.6465
+            ],
+            [
+              -7.2745,
+              40.6445
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": 3,
+      "properties": {
+        "building": "yes",
+        "name": "Museu de Grão Vasco",
+        "type": "museum"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -7.2555,
+              40.6375
+            ],
+            [
+              -7.2541,
+              40.6375
+            ],
+            [
+              -7.2541,
+              40.6395
+            ],
+            [
+              -7.2555,
+              40.6395
+            ],
+            [
+              -7.2555,
+              40.6375
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": 4,
+      "properties": {
+        "building": "yes",
+        "name": "Universidade Católica Viseu",
+        "type": "university"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -7.2688,
+              40.636
+            ],
+            [
+              -7.2674,
+              40.636
+            ],
+            [
+              -7.2674,
+              40.638
+            ],
+            [
+              -7.2688,
+              40.638
+            ],
+            [
+              -7.2688,
+              40.636
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": 5,
+      "properties": {
+        "building": "yes",
+        "name": "Hospital São Teotónio",
+        "type": "hospital"
+      },
+      "type": "Feature"
+    }
+  ],
+  "total_features": 5,
+  "type": "FeatureCollection"
+}

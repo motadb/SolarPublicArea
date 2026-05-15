@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Public Area</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="welcome-container">
+        <div class="welcome-content">
+            <h1>Solar Public Area</h1>
+            <p class="subtitle">Calculadora de áreas de telhados de edifícios públicos</p>
+            
+            <div class="form-group">
+                <label for="city-select">Selecione a cidade</label>
+                <select id="city-select" class="city-selector">
+                    {% for city in cities %}
+                        <option value="{{ city }}" {% if city == "Viseu" %}selected{% endif %}>
+                            {{ city }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button id="btn-load-map" class="btn-primary">Carregue o mapa</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('btn-load-map').addEventListener('click', function() {
+            const city = document.getElementById('city-select').value;
+            console.log(`🏙️ Navegando para cidade: ${city}`);
+            window.location.href = `/map?city=${encodeURIComponent(city)}`;
+        });
+    </script>
+</body>
+</html>

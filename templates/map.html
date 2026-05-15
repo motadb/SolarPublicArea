@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ city }} - Solar Public Area</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="map-container">
+        <div class="map-header">
+            <a href="/" class="btn-back">← Voltar</a>
+            <h2>{{ city }}</h2>
+        </div>
+        
+        <div class="map-wrapper">
+            <div id="map" class="map"></div>
+            
+            <div class="sidebar">
+                <div class="sidebar-content">
+                    <h3>Seleção</h3>
+                    
+                    <div id="buildings-list" class="buildings-list">
+                        <p class="empty-message">Clique nos edifícios para selecionar</p>
+                    </div>
+                    
+                    <div class="totals">
+                        <div class="total-row">
+                            <span>Edifícios:</span>
+                            <strong id="total-count">0</strong>
+                        </div>
+                        <div class="total-row">
+                            <span>Área:</span>
+                            <strong id="total-area">0 m²</strong>
+                        </div>
+                        <div class="total-row">
+                            <span>Perímetro:</span>
+                            <strong id="total-perimeter">0 m</strong>
+                        </div>
+                    </div>
+                    
+                    <button id="btn-clear-all" class="btn-clear">Limpar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>A carregar...</p>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <script>
+        const CITY = "{{ city }}";
+        const API_BASE = "/api";
+    </script>
+    <script src="{{ url_for('static', filename='map.js') }}"></script>
+    <script src="{{ url_for('static', filename='sidebar.js') }}"></script>
+</body>
+</html>
