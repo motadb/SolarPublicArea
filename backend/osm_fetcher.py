@@ -27,6 +27,44 @@ def get_demo_file(city: str) -> Path:
     return DEMO_DIR / f"{city.lower()}_buildings.json"
 
 
+def _extract_lon_lat_points(geojson: Dict) -> List[List[float]]:
+    """Extrai pontos [lon, lat] de geometrias Polygon simples."""
+    points: List[List[float]] = []
+    for feature in geojson.get('features', []):
+        geometry = feature.get('geometry', {})
+        if geometry.get('type') != 'Polygon':
+            continue
+        for ring in geometry.get('coordinates', []):
+            for point in ring:
+                if isinstance(point, list) and len(point) >= 2:
+                    points.append(point)
+    return points
+
+
+def _is_cache_inside_bbox(geojson: Dict, bbox: str) -> bool:
+    """Valida se o centro do cache está dentro da bbox esperada."""
+    try:
+        lat_min, lon_min, lat_max, lon_max = [float(v) for v in bbox.split(',')]
+    except Exception:
+        return True
+
+    points = _extract_lon_lat_points(geojson)
+    if not points:
+        return True
+
+    lons = [p[0] for p in points]
+    lats = [p[1] for p in points]
+    center_lat = (min(lats) + max(lats)) / 2
+    center_lon = (min(lons) + max(lons)) / 2
+
+    # Margem pequena para tolerância numérica
+    margin = 0.01
+    return (
+        (lat_min - margin) <= center_lat <= (lat_max + margin)
+        and (lon_min - margin) <= center_lon <= (lon_max + margin)
+    )
+
+
 def osm_to_geojson(osm_data: Dict) -> Dict:
     """
     Converte dados do Overpass API (formato OSM JSON) para GeoJSON.
@@ -131,7 +169,7 @@ def fetch_buildings(city: str = "Viseu", use_cache: bool = True) -> Dict:
     # Bounding boxes para cada cidade (formato: lat_min,lon_min,lat_max,lon_max)
     # Coordenadas adquiridas de OpenStreetMap
     city_bounds = {
-        'Viseu': '40.62,-7.32,40.68,-7.21',
+        'Viseu': '40.63,-7.95,40.70,-7.86',
         'Porto': '41.12,-8.72,41.19,-8.57',
         'Lisboa': '38.69,-9.25,38.77,-9.09',
         'Covilhã': '40.25,-7.55,40.32,-7.42',
@@ -147,12 +185,18 @@ def fetch_buildings(city: str = "Viseu", use_cache: bool = True) -> Dict:
     bbox = city_bounds.get(city, city_bounds['Viseu'])
     
     cache_file = get_cache_file(city)
+    cached_data: Optional[Dict] = None
     
     # Tentar carregar do cache
     if use_cache and cache_file.exists():
         print(f"📦 Carregando edifícios de {city} do cache...")
         with open(cache_file, 'r', encoding='utf-8') as f:
-            return json.load(f)
+            cached_data = json.load(f)
+
+        if _is_cache_inside_bbox(cached_data, bbox):
+            return cached_data
+
+        print(f"⚠️ Cache de {city} fora da bbox esperada. A refazer download...")
     
     print(f"🌐 Buscando edifícios de {city} no OpenStreetMap...")
     print(f"   Bounding box: {bbox}")
@@ -167,38 +211,49 @@ def fetch_buildings(city: str = "Viseu", use_cache: bool = True) -> Dict:
     out body geom;
     """
     
-    try:
-        # Usar overpass.org endpoint com requests
-        url = "https://overpass-api.de/api/interpreter"
-        headers = {
-            'Accept': 'application/json',
-            'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8',
-            'User-Agent': 'SolarPublicArea/1.0 (Building Analysis Tool)'
-        }
-        
-        response = requests.post(url, data=query, timeout=120, headers=headers)
-        
-        # Verificar status da resposta
-        if response.status_code != 200:
-            print(f"❌ Overpass API erro {response.status_code}: {response.text[:200]}")
-            response.raise_for_status()
-        
-        data = response.json()
-        
-        # Converter OSM JSON para GeoJSON
-        geojson = osm_to_geojson(data)
-        
-        if geojson and 'features' in geojson and len(geojson['features']) > 0:
-            print(f"✅ Encontrados {len(geojson['features'])} edifícios")
-            
-            # Guardar em cache
-            with open(cache_file, 'w', encoding='utf-8') as f:
-                json.dump(geojson, f, ensure_ascii=False)
-            
-            return geojson
-    
-    except Exception as e:
-        print(f"⚠️ Overpass API indisponível: {type(e).__name__}: {e}")
+    overpass_endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.openstreetmap.ru/api/interpreter",
+    ]
+
+    for url in overpass_endpoints:
+        try:
+            print(f"🌐 Overpass endpoint: {url}")
+            headers = {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8',
+                'User-Agent': 'SolarPublicArea/1.0 (Building Analysis Tool)'
+            }
+
+            response = requests.post(url, data=query, timeout=180, headers=headers)
+
+            # Verificar status da resposta
+            if response.status_code != 200:
+                print(f"❌ Overpass API erro {response.status_code}: {response.text[:200]}")
+                response.raise_for_status()
+
+            data = response.json()
+
+            # Converter OSM JSON para GeoJSON
+            geojson = osm_to_geojson(data)
+
+            if geojson and 'features' in geojson and len(geojson['features']) > 0:
+                print(f"✅ Encontrados {len(geojson['features'])} edifícios")
+
+                # Guardar em cache
+                with open(cache_file, 'w', encoding='utf-8') as f:
+                    json.dump(geojson, f, ensure_ascii=False)
+
+                return geojson
+
+        except Exception as e:
+            print(f"⚠️ Overpass indisponível em {url}: {type(e).__name__}: {e}")
+
+    # Se o refresh falhar, usar cache antigo como fallback
+    if cached_data is not None:
+        print(f"⚠️ A usar cache antigo de {city} como fallback")
+        return cached_data
     
     # Se Overpass falhar, tentar carregar dados de teste/demo
     print(f"📂 Tentando carregar dados de demonstração...")

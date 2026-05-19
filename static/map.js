@@ -39,7 +39,7 @@ const STYLES = {
  * Coordenadas de cidades português
  */
 const CITY_COORDINATES = {
-    'Viseu': [40.6542, -7.2669],
+    'Viseu': [40.6610, -7.9097],
     'Porto': [41.1579, -8.6291],
     'Lisboa': [38.7223, -9.1393],
     'Covilhã': [40.2854, -7.5019],
@@ -307,8 +307,10 @@ function updateSidebar() {
 function updateBuildingsList(features) {
     const list = document.getElementById('buildings-list');
     const badge = document.getElementById('count-badge');
-    
-    badge.textContent = features.length;
+
+    if (badge) {
+        badge.textContent = features.length;
+    }
     
     if (features.length === 0) {
         list.innerHTML = '<p class="empty-message">Nenhum edifício selecionado</p>';
